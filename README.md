@@ -5,17 +5,22 @@ A step-by-step guide for Microsoft full-time employees (FTEs) to activate a **Gi
 > [!NOTE]
 > Last verified: **December 4, 2026**. Product screens, available models, and enterprise policies change often. When this guide and the product disagree, follow the product prompt and the linked official documentation.
 
+**Prefer a Word document?** Download [GHCP_Enterprise_Enablement.docx](GHCP_Enterprise_Enablement.docx). If it differs from this page, follow this page; it's the most current.
+
 ## What You'll Set Up
 
 | Step | What you do | You're done when |
 | --- | --- | --- |
-| [1](#1-install-the-core-tools-with-winget) | Install PowerShell 7, Git, GitHub CLI, VS Code, and Node.js with WinGet | Every tool prints a version number |
+| [1](#1-install-the-core-tools-with-winget) | Install PowerShell 7, Git, GitHub CLI, and VS Code with WinGet | Every tool prints a version number |
 | [2](#2-create-and-secure-your-personal-github-account) | Create or reuse a personal GitHub account and turn on 2FA | 2FA or a passkey is active |
 | [3](#3-activate-your-github-copilot-enterprise-license) | Link your Microsoft identity to GitHub and accept your Copilot seat | GitHub shows an active Copilot Enterprise license |
 | [4](#4-install-the-github-copilot-app-and-copilot-cli) | Install the GitHub Copilot app (which brings Copilot CLI) | The app starts a session and `copilot --version` works |
 | [5](#5-connect-github-copilot-to-vs-code) | Sign in to Copilot in VS Code | Copilot Chat answers a prompt |
-| [6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli) | Add Microsoft Learn, Context7, WorkIQ, and optionally Playwright **once** for both VS Code and Copilot CLI | `copilot mcp list` and VS Code both show your servers |
+| [6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli) | Add Microsoft Learn, Context7, and the WorkIQ plugin **once** for both VS Code and Copilot CLI, with no `npx` | `copilot mcp list` and VS Code both show your servers |
 | [7](#7-use-github-copilot-cli) | Sign in to Copilot CLI and test your MCP tools | A test prompt calls a documentation tool and WorkIQ |
+
+> [!TIP]
+> **Short on time?** [`setup.ps1`](#fast-path-automated-setup-with-setupps1) installs the tools and configures the MCP servers in one run. You still create your GitHub account, activate your license, and sign in yourself.
 
 ## Before You Start
 
@@ -37,6 +42,7 @@ Optional: [join the Microsoft AI community](https://aka.ms/garage/skillupai/viva
 - [What You'll Set Up](#what-youll-set-up)
 - [Before You Start](#before-you-start)
 - [Optional: Use a Microsoft Dev Box](#optional-use-a-microsoft-dev-box)
+- [Fast Path: Automated Setup with setup.ps1](#fast-path-automated-setup-with-setupps1)
 - [1. Install the Core Tools with WinGet](#1-install-the-core-tools-with-winget)
 - [2. Create and Secure Your Personal GitHub Account](#2-create-and-secure-your-personal-github-account)
 - [3. Activate Your GitHub Copilot Enterprise License](#3-activate-your-github-copilot-enterprise-license)
@@ -58,6 +64,56 @@ Optional: [join the Microsoft AI community](https://aka.ms/garage/skillupai/viva
 If your laptop is older, short on storage, or already working hard during GenAI-assisted work, consider setting up a Microsoft Dev Box first. A Dev Box is an always-on cloud workstation where VS Code, GitHub Copilot, terminal sessions, MCP servers, and automation run without taxing your local CPU, memory, storage, or battery. Because it lives in the cloud, it's available wherever you have an internet connection, whether you connect from your laptop, another device, the Windows App, or a browser.
 
 Start here: [Microsoft Dev Box Enablement Guide](devbox-enablement.md)
+
+---
+
+## Fast Path: Automated Setup with setup.ps1
+
+[`setup.ps1`](setup.ps1) runs the install and MCP steps of this guide for you. It always installs the latest versions, never uses `npx`, and is safe to run more than once.
+
+| The script does this for you | You still do this yourself |
+| --- | --- |
+| Installs or updates PowerShell 7, Git, GitHub CLI, VS Code, the GitHub Copilot app, and Copilot CLI with WinGet ([sections 1](#1-install-the-core-tools-with-winget) and [4](#4-install-the-github-copilot-app-and-copilot-cli)) | Create and secure your personal GitHub account ([section 2](#2-create-and-secure-your-personal-github-account)) |
+| Adds Microsoft Learn and Context7 to your personal Copilot MCP configuration ([section 6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli)) | Link your accounts and activate your Copilot Enterprise license ([section 3](#3-activate-your-github-copilot-enterprise-license)) |
+| Installs the hosted WorkIQ plugin after you confirm its license terms ([section 6](#step-3-add-workiq-no-nodejs-or-npx)) | Sign in to the Copilot app, GitHub CLI, Copilot CLI, VS Code, and WorkIQ ([sections 4](#4-install-the-github-copilot-app-and-copilot-cli), [5](#5-connect-github-copilot-to-vs-code), and [7](#7-use-github-copilot-cli)) |
+| Checks every tool and prints your next steps | Run the validation prompts ([section 6, Step 6](#step-6-validate-in-vs-code-and-copilot-cli)) |
+
+### Run the script
+
+Open **Windows PowerShell** or **PowerShell 7** as yourself (not as administrator), then run:
+
+```powershell
+# 1. Download the script to your Downloads folder
+$script = Join-Path $env:USERPROFILE 'Downloads\setup.ps1'
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/dcodev1702/GitHub-Copilot-How-To/main/setup.ps1' -OutFile $script -UseBasicParsing
+
+# 2. Review the script before you run it
+notepad $script
+
+# 3. Run it
+Unblock-File -Path $script
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $script
+```
+
+Approve any Windows security prompts that installers show. When the script asks whether you accept the WorkIQ license terms, review them first; the script never accepts them for you. It saves a log file in your `%TEMP%` folder and prints its location at the end.
+
+Already cloned this repository? Run `.\setup.ps1` from the repository folder instead.
+
+| Option | What it does |
+| --- | --- |
+| `-IncludeNodeJs` | Also installs or updates Node.js LTS. The default setup doesn't need it. |
+| `-SkipApps` | Skips the WinGet installs and only configures MCP servers and the WorkIQ plugin. |
+| `-SkipMcp` | Skips the MCP server and WorkIQ plugin configuration. |
+| `-SkipWorkIQ` | Skips the WorkIQ plugin. |
+
+For example: `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $script -IncludeNodeJs`
+
+> [!IMPORTANT]
+> If your organization's policy doesn't allow you to run scripts, don't try to work around it. Follow sections 1 through 7 instead; the script runs the same commands shown there.
+
+> [!TIP]
+> **Done when:** the script's final check shows `[OK]` for every tool and lists Microsoft Learn and Context7 as configured MCP servers. Then continue with the sign-in steps it prints.
+
 
 ---
 
@@ -89,24 +145,22 @@ Make **PowerShell 7** your default profile: **Windows Terminal** → **Settings*
 
 ![PowerShell 7 running in Windows Terminal](images/pwsh_7_terminal.jpg)
 
-### Install Git, GitHub CLI, VS Code, and Node.js LTS
+### Install Git, GitHub CLI, and VS Code
 
 | Tool | WinGet ID | Why you need it |
 | --- | --- | --- |
-| Git for Windows | `Git.Git` | Version control. The Copilot app requires Git, and most MCP and repo workflows use it. |
+| Git for Windows | `Git.Git` | Version control. The Copilot app requires Git, and most repository workflows use it. |
 | GitHub CLI (`gh`) | `GitHub.cli` | Work with GitHub from the terminal. Copilot CLI can also reuse its sign-in. |
 | Visual Studio Code | `Microsoft.VisualStudioCode` | Code editor with GitHub Copilot built in. |
-| Node.js LTS | `OpenJS.NodeJS.LTS` | Runs `npx`-based MCP servers such as WorkIQ and Playwright. |
 
-Install all four with one copy-and-paste. Open **PowerShell 7** and run:
+Install all three with one copy-and-paste. Open **PowerShell 7** and run:
 
 ```powershell
-# Install Git, GitHub CLI, VS Code, and Node.js LTS (silent, non-interactive)
+# Install Git, GitHub CLI, and VS Code (silent, non-interactive)
 $packages = @(
     'Git.Git',
     'GitHub.cli',
-    'Microsoft.VisualStudioCode',
-    'OpenJS.NodeJS.LTS'
+    'Microsoft.VisualStudioCode'
 )
 
 foreach ($id in $packages) {
@@ -122,12 +176,22 @@ foreach ($id in $packages) {
 winget install --id Git.Git --exact --source winget --silent --accept-package-agreements --accept-source-agreements
 winget install --id GitHub.cli --exact --source winget --silent --accept-package-agreements --accept-source-agreements
 winget install --id Microsoft.VisualStudioCode --exact --source winget --silent --accept-package-agreements --accept-source-agreements
-winget install --id OpenJS.NodeJS.LTS --exact --source winget --silent --accept-package-agreements --accept-source-agreements
 ```
 
 </details>
 
 If a tool is already installed, WinGet detects it and upgrades it when a newer version is available.
+
+<details>
+<summary>Optional: Node.js LTS (not needed for the default setup)</summary>
+
+This guide's default setup doesn't use Node.js or `npx`. Install Node.js LTS only if you need it for development or for the optional npm-based fallbacks in [section 6](#browser-automation-without-npx), and only if your device policy allows it.
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS --exact --source winget --silent --accept-package-agreements --accept-source-agreements
+```
+
+</details>
 
 ### Verify the installs
 
@@ -138,8 +202,6 @@ pwsh --version
 git --version
 gh --version
 code --version
-node --version
-npm --version
 ```
 
 > [!TIP]
@@ -197,6 +259,19 @@ For more help, follow the [Microsoft walkthrough for GitHub Copilot and VS Code]
 
 ## 4. Install the GitHub Copilot App and Copilot CLI
 
+### Names at a glance
+
+Several GitHub tools have similar names. This guide installs the first three.
+
+| Name | What it is | WinGet ID | How you open it |
+| --- | --- | --- | --- |
+| **GitHub Copilot app** | Desktop app for running Copilot agent sessions. Built on Copilot CLI. | `GitHub.CopilotApp` | **GitHub Copilot** in the Start menu |
+| **GitHub Copilot CLI** | Copilot's agent in the terminal | `GitHub.Copilot` | `copilot` |
+| **GitHub CLI** | GitHub's general command-line tool for repositories, issues, and pull requests | `GitHub.cli` | `gh` |
+| **GitHub Desktop** | GitHub's Git client app. **Not used in this guide**, and it doesn't include Copilot. | `GitHub.GitHubDesktop` | **GitHub Desktop** in the Start menu |
+
+### Where Copilot runs
+
 GitHub Copilot runs in three places, and this guide sets up all three:
 
 | Where | Best for |
@@ -214,8 +289,7 @@ The [GitHub Copilot app](https://docs.github.com/en/copilot/concepts/copilot-sur
 winget install --id GitHub.CopilotApp --exact --source winget --silent --accept-package-agreements --accept-source-agreements
 ```
 
-> [!NOTE]
-> The **GitHub Copilot app** (`GitHub.CopilotApp`) is a different product from **GitHub Desktop** (`GitHub.GitHubDesktop`), GitHub's Git client. This guide uses the Copilot app. Prefer a browser download? Use the [GitHub Copilot download page](https://github.com/features/copilot).
+Prefer a browser download? Use the [GitHub Copilot download page](https://github.com/features/copilot).
 
 1. Open **GitHub Copilot** from the Start menu.
 1. Select **Sign in to GitHub** and sign in with the **personal GitHub account** linked in [section 3](#3-activate-your-github-copilot-enterprise-license).
@@ -303,9 +377,12 @@ The model list varies by plan, enterprise policy, region, and rollout date, so t
 
 MCP is an open standard that connects an AI model to external tools and data sources. In this guide:
 
-- **Microsoft Learn** and **Context7** provide current documentation.
-- **WorkIQ** connects Microsoft FTEs to authorized Microsoft 365 work context.
-- **Playwright** (optional) can navigate and interact with web pages.
+- **Microsoft Learn** and **Context7** are remote documentation servers. There's nothing to install.
+- **WorkIQ** connects Microsoft FTEs to authorized Microsoft 365 work context. It installs as a **hosted plugin**, so it doesn't need Node.js or `npx`.
+- **Browser automation** uses the built-in browser tools in the Copilot app and VS Code. Playwright MCP is an optional fallback.
+
+> [!NOTE]
+> **No `npx` required.** Many corporate devices block `npx`. The default setup in this section uses only remote (HTTP) servers and a hosted plugin, so nothing is downloaded from npm. If you ran [`setup.ps1`](#fast-path-automated-setup-with-setupps1), Steps 2 and 3 are already done; continue with the WorkIQ sign-in in Step 3 and the checks in Step 6.
 
 ### How MCP configuration works now
 
@@ -318,73 +395,42 @@ VS Code, Copilot CLI, and the GitHub Copilot app now run on the same Copilot run
 | `.github/mcp.json` | `mcpServers` | Copilot CLI | Shared, committed repository configuration |
 | `.vscode/mcp.json` or a VS Code profile `mcp.json` | `servers` | VS Code's **Local** harness only | **Don't use for new setups.** The Local harness is deprecated and will be removed in February 2027, and Copilot CLI no longer reads this file. |
 
+**Plugins** are the other half of the picture. A plugin bundles MCP servers with skills and instructions. Plugins you install with Copilot CLI are stored in `%USERPROFILE%\.copilot\installed-plugins`, and VS Code discovers them automatically. Their servers don't appear in `mcp-config.json`.
+
 > [!WARNING]
-> An MCP server is code or a remote service that Copilot can call on your behalf. A local `stdio` server runs with your user permissions, and a remote server can receive any data included in tool requests. Install only servers from publishers you trust, and review the package name, command, URL, and available tools before you approve them. WorkIQ can access Microsoft 365 work data permitted by your identity and tenant policy; use its results according to Microsoft data-handling requirements. Packages referenced with `@latest` can change, so pin a tested version when repeatability matters.
+> An MCP server is code or a remote service that Copilot can call on your behalf. A local `stdio` server runs with your user permissions, and a remote server can receive any data included in tool requests. Install only servers and plugins from publishers you trust, and review the publisher, source, command or URL, and available tools before you approve them. WorkIQ can access Microsoft 365 work data permitted by your identity and tenant policy; use its results according to Microsoft data-handling requirements.
 
 ### Step 1: Confirm the prerequisites
 
-Node.js LTS and Git for Windows were installed in [section 1](#1-install-the-core-tools-with-winget), and Copilot CLI in [section 4](#4-install-the-github-copilot-app-and-copilot-cli). Confirm they're available:
+Git for Windows was installed in [section 1](#1-install-the-core-tools-with-winget), and Copilot CLI in [section 4](#4-install-the-github-copilot-app-and-copilot-cli). Confirm they're available:
 
 ```powershell
-node --version
 git --version
 copilot --version
 ```
 
-Use the **LTS** release of Node.js. Avoid pinning the numbered "Current" release in setup instructions because its support status changes often.
-
-### Step 2: Authenticate WorkIQ with Microsoft Entra ID
-
-WorkIQ and GitHub Copilot use separate identities. GitHub Copilot signs in with your linked **personal GitHub account**. WorkIQ signs in to Microsoft 365 through **Microsoft Entra ID** with your Microsoft corporate identity.
-
-1. Review the [WorkIQ license terms](https://github.com/microsoft/work-iq) and explicitly accept the EULA:
-
-   ```powershell
-   npx -y @microsoft/workiq accept-eula
-   ```
-
-1. Start the WorkIQ Microsoft Entra ID sign-in:
-
-   ```powershell
-   npx -y @microsoft/workiq auth login
-   ```
-
-1. Select your Microsoft corporate account. On Windows, WorkIQ uses Windows Web Account Manager (WAM) and falls back to browser-based Entra authentication when needed.
-1. If an administrator-consent dialog appears, follow the official [WorkIQ tenant administrator enablement guide](https://github.com/microsoft/work-iq/blob/main/ADMIN-INSTRUCTIONS.md). If you aren't a tenant administrator, send that guide to your administrator rather than trying another authentication method.
-
-> [!IMPORTANT]
-> Don't use device-code authentication, and don't paste tokens into chat or configuration files. WorkIQ caches its Entra sign-in for both its CLI and its MCP server. Conditional Access and tenant consent policies still apply.
-
-### Step 3: Add the servers
+### Step 2: Add the documentation servers
 
 Pick **one** of these methods. They all write to the same `%USERPROFILE%\.copilot\mcp-config.json` file, so don't repeat a server with a second method.
 
 #### Method A (fastest): Copy and paste the CLI commands
 
-Run these in **PowerShell**, outside a Copilot session.
+Run these in **PowerShell**, outside a Copilot session:
 
 ```powershell
 # Microsoft Learn: official Microsoft documentation (remote, no sign-in)
 copilot mcp add --transport http --tools "microsoft_docs_search,microsoft_code_sample_search,microsoft_docs_fetch" MicrosoftLearn https://learn.microsoft.com/api/mcp
 
-# Context7: current library and framework docs (remote, keyless)
+# Context7: current library and framework documentation (remote, keyless)
 copilot mcp add --transport http --tools "resolve-library-id,query-docs" Context7 https://mcp.context7.com/mcp
-
-# WorkIQ: Microsoft 365 work context (local, uses the Entra sign-in from Step 2)
-copilot mcp add --tools "*" WorkIQ -- npx -y @microsoft/workiq mcp
-
-# Optional - Playwright: browser automation with a small starter tool set (local)
-copilot mcp add --tools "browser_navigate,browser_snapshot,browser_take_screenshot" Playwright -- npx -y @playwright/mcp@latest
 ```
-
-The WorkIQ command intentionally enables every published WorkIQ tool so the full Microsoft FTE experience is available. The package includes read **and** write operations, so after you install or update it, run `/mcp show WorkIQ` in a Copilot session to review the active tools, and keep approving consequential actions one at a time. For other servers, use `/mcp edit SERVER-NAME` to enable only the tools a task needs.
 
 #### Method B: Use the VS Code interface
 
 1. In the VS Code Chat view, make sure **Copilot** is selected in the session target dropdown.
 1. Run **Chat: Open Customizations** from the Command Palette (`Ctrl+Shift+P`) and select **MCP Servers**.
 1. Select **Add Server (+)** in the **User** group.
-1. Choose **HTTP** for a remote server, such as Microsoft Learn at `https://learn.microsoft.com/api/mcp`, or **Command (stdio)** for a local server, such as `npx -y @microsoft/workiq mcp`.
+1. Choose **HTTP** and enter the server URL, for example `https://learn.microsoft.com/api/mcp` for Microsoft Learn.
 1. Enter a unique server ID, such as `microsoftLearn`.
 1. Select **Global** → **Copilot Global**. This writes to the shared personal file, so Copilot CLI sees the server too.
 1. Review any trust request before you accept it.
@@ -393,7 +439,7 @@ The WorkIQ command intentionally enables every published WorkIQ tool so the full
 
 #### Method C: Let Copilot set it up for you
 
-Paste this prompt into Copilot Chat in VS Code or into a Copilot CLI session. It asks Copilot to explain security-sensitive actions and validate each server instead of silently editing configuration files.
+Paste this prompt into Copilot Chat in VS Code or into a Copilot CLI session. It covers Steps 2 and 3, and it asks Copilot to explain security-sensitive actions and validate each server instead of silently editing configuration files.
 
 ```text
 Use this README as the setup guide:
@@ -401,36 +447,69 @@ https://github.com/dcodev1702/GitHub-Copilot-How-To/blob/main/README.md
 
 Start from section 6 and work one step at a time.
 
-1. Verify Node.js LTS, Git for Windows, and GitHub Copilot CLI, and offer to
-   install missing tools with WinGet.
+1. Verify Git for Windows and GitHub Copilot CLI, and offer to install missing
+   tools with WinGet.
 2. Ask before running an elevated command.
-3. Add servers only to my personal Copilot configuration
-   (%USERPROFILE%\.copilot\mcp-config.json, top-level "mcpServers") by using
-   copilot mcp add or the VS Code "Copilot Global" option. Do not create or
-   edit .vscode/mcp.json or a VS Code profile mcp.json.
-4. Configure Microsoft Learn, keyless Context7, and WorkIQ by default.
-5. After Copilot CLI /login, immediately start WorkIQ authentication with
-   npx -y @microsoft/workiq auth login. Use my Microsoft corporate identity
-   through Microsoft Entra ID. Use Windows Web Account Manager or browser
+3. Do not use npx or install anything from npm. npx is blocked on our
+   corporate devices.
+4. Add Microsoft Learn and keyless Context7 to my personal Copilot
+   configuration (%USERPROFILE%\.copilot\mcp-config.json, top-level
+   "mcpServers") with copilot mcp add. Do not create or edit .vscode/mcp.json
+   or a VS Code profile mcp.json.
+5. Show me the WorkIQ license terms and ask me to accept them; do not accept
+   them for me. Then install the hosted WorkIQ plugin with
+   copilot plugin marketplace add microsoft/work-iq and
+   copilot plugin install workiq@work-iq.
+6. For the WorkIQ sign-in, use my Microsoft corporate identity through
+   Microsoft Entra ID with Windows Web Account Manager or browser
    authentication, never device-code authentication.
-6. Show me the WorkIQ EULA and ask me to accept it; do not accept it for me.
 7. If WorkIQ requires tenant admin consent, stop and show me the official
    tenant administrator enablement guide.
-8. Treat Playwright as optional. Before adding any local server,
-   show me its publisher, package, command, URL, and requested tools.
+8. Before adding any server or plugin, show me its publisher, source,
+   command or URL, and requested tools.
 9. Never ask me to paste a secret into chat or write one into a configuration
    file. Use ${NAME} environment-variable references instead.
-10. Validate each server with copilot mcp list and a test tool call, show its
-    tools, and report any startup errors.
+10. Validate with copilot mcp list, copilot plugin list, and a test tool call,
+    show the available tools, and report any errors.
 
 Do not configure Product Maker AI Workspace in section 10.
 ```
 
 ![Copilot Chat prompt used to configure MCP prerequisites and servers](images/MCP_Config_via_Prompt.jpg)
 
+### Step 3: Add WorkIQ (no Node.js or npx)
+
+WorkIQ and GitHub Copilot use separate identities. GitHub Copilot signs in with your linked **personal GitHub account**. WorkIQ signs in to Microsoft 365 through **Microsoft Entra ID** with your Microsoft corporate identity.
+
+The WorkIQ plugin connects to a hosted WorkIQ endpoint, so there's no local server to run. Tenant consent and Microsoft 365 licensing still apply.
+
+1. Review the [WorkIQ license terms](https://github.com/microsoft/work-iq/blob/main/LICENSE). Installing and using the plugin means you accept them.
+1. Install the plugin. Run these in **PowerShell**:
+
+   ```powershell
+   copilot plugin marketplace add microsoft/work-iq
+   copilot plugin install workiq@work-iq
+   ```
+
+   VS Code discovers plugins installed with Copilot CLI automatically and lists them under **Chat: Open Customizations** → **Plugins**. In the Copilot app, check **Customize** → **Plugins**; if WorkIQ isn't listed there, install it from the same marketplace.
+
+   > Using VS Code without Copilot CLI? Select [**Install WorkIQ in VS Code**](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dmicrosoft%252Fwork-iq%26plugin%3Dworkiq) and confirm the prompts, or open **Chat: Open Customizations** → **Browse** → **Configure Marketplaces**, add `microsoft/work-iq`, and install **workiq**.
+
+1. Sign in. The first time Copilot uses WorkIQ, it signs you in with Microsoft Entra ID. On Windows, Copilot uses Windows Web Account Manager (WAM), usually without a prompt; if asked, choose your Microsoft corporate account. To start or redo the sign-in in Copilot CLI, run `/mcp auth workiq` in a Copilot session. In VS Code, select **Authenticate** in the server's actions when it's offered.
+1. If an administrator-consent dialog appears, follow the official [WorkIQ tenant administrator enablement guide](https://github.com/microsoft/work-iq/blob/main/ADMIN-INSTRUCTIONS.md). If you aren't a tenant administrator, send that guide to your administrator rather than trying another authentication method.
+
+> [!IMPORTANT]
+> Don't use device-code authentication, and don't paste tokens into chat or configuration files. Conditional Access and tenant consent policies still apply. The WorkIQ plugin includes read **and** write operations, so run `/mcp show workiq` in a Copilot session to review its tools, and approve consequential actions one at a time.
+
+If you followed an earlier version of this guide and added WorkIQ with `npx`, remove that entry so you don't have two WorkIQ servers:
+
+```powershell
+copilot mcp remove WorkIQ
+```
+
 ### Step 4: Check the result
 
-Open `%USERPROFILE%\.copilot\mcp-config.json` (for example, `code $env:USERPROFILE\.copilot\mcp-config.json`). After Method A, it should look similar to this:
+Open `%USERPROFILE%\.copilot\mcp-config.json` (for example, `code $env:USERPROFILE\.copilot\mcp-config.json`). After Step 2, it should look similar to this:
 
 ```json
 {
@@ -444,30 +523,20 @@ Open `%USERPROFILE%\.copilot\mcp-config.json` (for example, `code $env:USERPROFI
       "type": "http",
       "url": "https://mcp.context7.com/mcp",
       "tools": ["resolve-library-id", "query-docs"]
-    },
-    "WorkIQ": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@microsoft/workiq", "mcp"],
-      "tools": ["*"]
-    },
-    "Playwright": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"],
-      "tools": ["browser_navigate", "browser_snapshot", "browser_take_screenshot"]
     }
   }
 }
 ```
 
-Copilot CLI may write `"type": "local"` instead of `"type": "stdio"` for command-based servers. Both mean the same thing. You can edit this file directly, but don't add VS Code-only fields such as `inputs`, `envFile`, `dev`, or `sandboxEnabled`; the shared format doesn't support them.
+WorkIQ doesn't appear in this file because its server comes from the plugin. Run `copilot plugin list` to confirm the plugin is installed.
+
+You can edit this file directly, but don't add VS Code-only fields such as `inputs`, `envFile`, `dev`, or `sandboxEnabled`; the shared format doesn't support them.
 
 ### Step 5 (optional): Add a Context7 API key securely
 
 Context7 works without a key at lower rate limits. If you need a key, create it in the [Context7 dashboard](https://context7.com/dashboard), then store it as an **environment variable** and reference it from the configuration. The shared format reads `${NAME}` references; it doesn't support VS Code input prompts.
 
-1. Save the key as a user environment variable. `Read-Host -MaskInput` keeps it off the screen and out of your command history:
+1. In **PowerShell 7**, save the key as a user environment variable. `Read-Host -MaskInput` keeps it off the screen and out of your command history:
 
    ```powershell
    $key = Read-Host -Prompt 'Context7 API key' -MaskInput
@@ -492,16 +561,16 @@ Context7 works without a key at lower rate limits. If you need a key, create it 
 
 ```powershell
 copilot mcp list
+copilot plugin list
 copilot mcp get MicrosoftLearn
-copilot mcp get WorkIQ
 ```
 
-Inside a Copilot session, run `/mcp show` to check each server's status and tools.
+Inside a Copilot session, run `/mcp show` to check each server's status and tools, including `workiq` from the plugin.
 
 **In VS Code:**
 
 1. Make sure **Copilot** is selected in the Chat view's session target dropdown.
-1. Run **Chat: Open Customizations** → **MCP Servers** and confirm that your servers are listed.
+1. Run **Chat: Open Customizations** and confirm that your servers are listed under **MCP Servers** and the WorkIQ plugin under **Plugins**.
 1. Send this low-impact test prompt, then expand the tool call in the response to confirm it used Microsoft Learn:
 
    ```text
@@ -513,7 +582,50 @@ Inside a Copilot session, run `/mcp show` to check each server's status and tool
 A plausible answer without a tool call doesn't prove the connection. Always check that the tool actually ran.
 
 > [!TIP]
-> **Done when:** `copilot mcp list` shows WorkIQ and the documentation servers, the same servers appear under **Chat: Open Customizations** → **MCP Servers** in VS Code, WorkIQ authenticates with your Microsoft corporate identity, and the test prompts show real tool calls without exposing a secret.
+> **Done when:** `copilot mcp list` shows Microsoft Learn and Context7, `copilot plugin list` shows `workiq`, the same servers and plugin appear under **Chat: Open Customizations** in VS Code, WorkIQ signs in with your Microsoft corporate identity, and the test prompts show real tool calls without exposing a secret.
+
+### Browser automation without npx
+
+You don't need a separate MCP server for most browser tasks:
+
+- **GitHub Copilot app:** browser use is built in. Allow it when a task needs to interact with a website.
+- **VS Code:** Copilot sessions include built-in browser tools.
+
+<details>
+<summary>Optional: Playwright MCP, if your device allows global npm installs</summary>
+
+This fallback installs Playwright MCP once with npm instead of running it through `npx`. It needs [Node.js LTS](#1-install-the-core-tools-with-winget) and a device policy that allows global npm packages. If your device blocks it, use the built-in browser tools instead.
+
+```powershell
+# Install (or update) Playwright MCP globally
+npm install -g @playwright/mcp
+
+# Confirm the command is available
+Get-Command mcp-server-playwright
+
+# Add it to Copilot, using the installed Microsoft Edge browser
+copilot mcp add --tools "browser_navigate,browser_snapshot,browser_take_screenshot" Playwright -- mcp-server-playwright --browser msedge
+```
+
+`--browser msedge` uses the Microsoft Edge that's already on your PC, so Playwright doesn't have to download a browser. To update later, run `npm update -g @playwright/mcp`.
+
+</details>
+
+<details>
+<summary>Optional: Local WorkIQ CLI, if your device allows global npm installs</summary>
+
+The hosted plugin in Step 3 is recommended. If you also want the local WorkIQ command-line tool, and your device allows global npm packages, install it once with npm instead of `npx`. Use the plugin **or** this local server for MCP, not both.
+
+```powershell
+npm install -g @microsoft/workiq
+workiq accept-eula
+workiq auth login
+copilot mcp add --tools "*" WorkIQ -- workiq mcp
+```
+
+`workiq accept-eula` shows the license and asks you to accept it. `workiq auth login` signs in with Microsoft Entra ID through WAM or your browser. To update later, run `npm update -g @microsoft/workiq`.
+
+</details>
 
 ### Find more servers
 
@@ -521,26 +633,15 @@ A plausible answer without a tool call doesn't prove the connection. Always chec
 - **VS Code:** run **Chat: Open Customizations** → **Browse** (Preview) and search with `@type:mcp`, or run **MCP: Browse MCP Servers**.
 - **Copilot connectors (Preview):** for supported services, GitHub manages the MCP configuration and sign-in for you. In Copilot CLI, run `/mcp` and switch to the **Connectors** view. Your organization might need to allow connectors first.
 
-<details>
-<summary>Alternative: install WorkIQ as a Copilot CLI plugin</summary>
-
-WorkIQ is also published as a Copilot CLI plugin that connects to a hosted WorkIQ endpoint, so it doesn't need Node.js or `npx`. Tenant consent and Microsoft 365 licensing still apply. Use either the plugin **or** the `npx` server from Step 3, not both.
-
-```text
-/plugin marketplace add microsoft/work-iq
-/plugin install workiq@work-iq
-```
-
-Restart Copilot CLI after installing. See the [WorkIQ repository](https://github.com/microsoft/work-iq) for details.
-
-</details>
+Prefer remote (HTTP) servers and plugins when they're available. Many published servers start with `npx`, which won't work on devices that block it.
 
 <details>
 <summary>Migrating from an older <code>.vscode/mcp.json</code> setup</summary>
 
-Earlier versions of this guide used VS Code's `servers` format. To move those servers to the shared format:
+Earlier versions of this guide used VS Code's `servers` format and `npx`. To move to the current setup:
 
-1. Put personal servers in `%USERPROFILE%\.copilot\mcp-config.json`, and team servers in `.mcp.json` at the repository root.
+1. Remove the old `npx`-based WorkIQ entry (`copilot mcp remove WorkIQ`) and install the WorkIQ plugin from [Step 3](#step-3-add-workiq-no-nodejs-or-npx).
+1. Put other personal servers in `%USERPROFILE%\.copilot\mcp-config.json`, and team servers in `.mcp.json` at the repository root.
 1. Rename the top-level `servers` key to `mcpServers`.
 1. Make sure every server has a `type` (`stdio` or `http`) and a `tools` list (`["*"]` for all tools).
 1. Replace `${input:...}` prompts and `${env:NAME}` references with `${NAME}` environment-variable references.
@@ -555,7 +656,7 @@ For details, see the VS Code guide to [migrating customizations](https://code.vi
 
 ## 7. Use GitHub Copilot CLI
 
-[GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/overview) brings agentic help into the terminal: it can plan work, edit files, run commands, and call MCP tools. You installed it in [section 4](#4-install-the-github-copilot-app-and-copilot-cli), and it already has the MCP servers you added in [section 6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli).
+[GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/overview) brings agentic help into the terminal: it can plan work, edit files, run commands, and call MCP tools. You installed it in [section 4](#4-install-the-github-copilot-app-and-copilot-cli), and it already has the MCP servers and WorkIQ plugin you added in [section 6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli).
 
 ![GitHub Copilot CLI running in Windows Terminal](images/gh_cli_terminal.jpg)
 
@@ -588,18 +689,16 @@ To show the optional startup banner, run `copilot --banner` instead. The first t
 > [!NOTE]
 > `/login` also lists **Your organization (Microsoft Entra)**. That public-preview option depends on how a tenant is connected to GitHub and isn't part of this FTE workflow. Choose **GitHub.com**.
 
-### Step 3: Confirm the WorkIQ sign-in
+### Step 3: Complete the WorkIQ sign-in
 
-Right after the GitHub sign-in, make sure the separate WorkIQ Microsoft Entra ID sign-in from [section 6](#step-2-authenticate-workiq-with-microsoft-entra-id) is still cached. If it isn't, or this is a new machine, run this in PowerShell:
+Right after the GitHub sign-in, complete the separate WorkIQ Microsoft Entra ID sign-in:
 
-```powershell
-npx -y @microsoft/workiq auth login
-```
-
-Select your Microsoft corporate account in Windows Web Account Manager or the Entra browser window.
+1. Enter `/mcp show workiq` to check the server's status.
+1. If it needs sign-in, enter `/mcp auth workiq`.
+1. Choose your Microsoft corporate account. On Windows, Copilot uses Windows Web Account Manager and falls back to a browser window when needed. Never use device-code sign-in.
 
 > [!NOTE]
-> `/login` signs you in to GitHub Copilot. It doesn't sign WorkIQ in to Microsoft 365, and an MCP configuration can't change that. This guide runs `workiq auth login` immediately afterward so every new setup completes the required Microsoft Entra ID sign-in as the second step.
+> `/login` signs you in to GitHub Copilot. It doesn't sign WorkIQ in to Microsoft 365. This guide completes the WorkIQ sign-in immediately afterward so every new setup finishes the required Microsoft Entra ID sign-in as the second step.
 
 ### Step 4: Choose a model
 
@@ -613,16 +712,16 @@ Select your Microsoft corporate account in Windows Web Account Manager or the En
 
 ### Step 5: Confirm your MCP tools
 
-1. Run `/mcp show` to confirm that Microsoft Learn, Context7, WorkIQ, and (if added) Playwright are connected. The GitHub MCP server is built in.
+1. Run `/mcp show` to confirm that Microsoft Learn, Context7, and `workiq` are connected. The GitHub MCP server is built in.
 1. Ask a documentation question that uses Microsoft Learn or Context7.
 1. Ask `Using WorkIQ, show my next meeting` to confirm corporate authentication and Microsoft 365 access.
 
 #### WorkIQ authentication and consent
 
-WorkIQ reuses the cached Microsoft Entra ID session created by `workiq auth login`. If the session expires or you need a different tenant, run the sign-in command again and select the correct corporate account. WorkIQ returns only data your account and tenant policy allow, but that data can still be sensitive. Keep work-derived results in approved Microsoft systems and follow the classification and sharing rules that apply to the source content.
+WorkIQ uses the Microsoft Entra ID sign-in that Copilot completes through Windows Web Account Manager or your browser. If the session expires, or you need a different account or tenant, run `/mcp auth workiq` and select the correct corporate account. WorkIQ returns only data your account and tenant policy allow, but that data can still be sensitive. Keep work-derived results in approved Microsoft systems and follow the classification and sharing rules that apply to the source content.
 
 > [!TIP]
-> **Done when:** `copilot --version` succeeds, `/user` shows your linked personal GitHub account, `/model` shows an available model, WorkIQ has an active Microsoft Entra ID session with any required tenant consent, and test prompts invoke both a documentation tool and WorkIQ.
+> **Done when:** `copilot --version` succeeds, `/user` shows your linked personal GitHub account, `/model` shows an available model, WorkIQ is signed in with your corporate identity and has any required tenant consent, and test prompts invoke both a documentation tool and WorkIQ.
 
 ---
 
@@ -636,6 +735,7 @@ WorkIQ reuses the cached Microsoft Entra ID session created by `workiq auth logi
 | Resume recent work | `copilot --continue` from PowerShell, or `/resume` in a session |
 | Open the current session in the Copilot app | `/app` in a session, or `copilot app` from PowerShell |
 | Check which account is signed in | `/user` |
+| See and manage plugins | `/plugin` in a session, or `copilot plugin list` from PowerShell |
 | Update the CLI | `copilot update` from PowerShell, or `/update` in a session |
 
 Use plan mode before a complex change, and review every proposed command. For more, read the official [GitHub Copilot CLI how-to documentation](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/overview) and the [command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference).
@@ -676,12 +776,17 @@ $packages = @(
 foreach ($id in $packages) {
     winget upgrade --id $id --exact --source winget --silent --accept-package-agreements --accept-source-agreements
 }
+
+# Update Copilot CLI plugins, including WorkIQ
+copilot plugin update --all
 ```
 
-- WinGet reports "No installed package found" for anything you didn't install (for example, `GitHub.Copilot` if you used Option A). That's expected.
+Or rerun [`setup.ps1`](#fast-path-automated-setup-with-setupps1), which updates the same tools.
+
+- WinGet reports "No installed package found" for anything you didn't install (for example, `GitHub.Copilot` if you used Option A, or Node.js if you skipped it). That's expected.
 - If PowerShell 7 itself is upgraded, close and reopen Windows Terminal afterward.
 - Copilot CLI can also update itself with `copilot update`.
-- WorkIQ and Playwright run through `npx`, which fetches the latest package each time unless you pin a version.
+- If you used the optional npm fallbacks, update them with `npm update -g @playwright/mcp @microsoft/workiq`.
 
 ---
 
@@ -695,6 +800,9 @@ foreach ($id in $packages) {
 | A WinGet install fails on a managed device | Device policy may block installs or require administrator approval. Contact your IT administrator. |
 | The Copilot app or CLI says Copilot isn't available | Confirm your license in [section 3](#3-activate-your-github-copilot-enterprise-license). The app and CLI have separate enterprise policies that an administrator must allow. |
 | Copilot CLI is signed in as the wrong account | Run `/user` to check. A `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `GITHUB_TOKEN` environment variable overrides your `/login`; remove it and restart the CLI. |
+| `npx` is blocked or refused | Expected on many corporate devices. Use the hosted WorkIQ plugin and built-in browser tools in [section 6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli); this guide's default setup doesn't use `npx`. |
+| WorkIQ shows "needs auth" or the wrong account | In a Copilot CLI session, run `/mcp auth workiq` and choose your Microsoft corporate account. |
+| A script won't run because of execution policy | Don't work around your organization's policy. Follow the manual steps in sections 1 through 7 instead of `setup.ps1`. |
 | WorkIQ asks for administrator consent | Follow the [WorkIQ tenant administrator enablement guide](https://github.com/microsoft/work-iq/blob/main/ADMIN-INSTRUCTIONS.md), or send it to your tenant administrator. |
 | An MCP server won't start | In Copilot CLI, run `copilot mcp get SERVER-NAME` and `/mcp show`. In VS Code, open **Chat: Open Customizations** → **MCP Servers** and check the server's status. See [Manage and troubleshoot MCP servers](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers). |
 | Copilot CLI warns that `.vscode/mcp.json` support was removed, or VS Code Copilot sessions don't see your old servers | Move them to the shared `mcpServers` format. See [Migrating from an older `.vscode/mcp.json` setup](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli) in section 6. |
@@ -702,6 +810,12 @@ foreach ($id in $packages) {
 ---
 
 ## Valuable Resources
+
+### In this repository
+
+- [`setup.ps1`](setup.ps1): automated install and MCP setup ([how to run it](#fast-path-automated-setup-with-setupps1))
+- [Microsoft Dev Box Enablement Guide](devbox-enablement.md)
+- [GHCP_Enterprise_Enablement.docx](GHCP_Enterprise_Enablement.docx): Word document
 
 ### Official documentation
 
@@ -715,6 +829,9 @@ foreach ($id in $packages) {
 - [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 - [Adding MCP servers for GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)
 - [GitHub MCP Registry](https://github.com/mcp)
+- [Finding and installing plugins for GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing)
+- [Agent plugins in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins)
+- [Microsoft Work IQ (WorkIQ) repository](https://github.com/microsoft/work-iq)
 - [GitHub CLI manual](https://cli.github.com/manual/)
 
 ### Microsoft MCP servers and modules

@@ -13,7 +13,7 @@ Choose Dev Box first if any of these sound familiar:
 3. You move between devices and want your AI-enabled workspace available anywhere you have an internet connection.
 4. You want to keep heavy installs, experiments, automation, and repo setup off your personal hardware.
 
-This is especially useful for GitHub Copilot enablement because VS Code, the GitHub Copilot app, Copilot CLI, Node.js, Git, MCP servers, and browser automation can all live inside the dev box. Your laptop becomes the window into the environment instead of the machine doing all the work.
+This is especially useful for GitHub Copilot enablement because VS Code, the GitHub Copilot app, Copilot CLI, Git, MCP servers, and browser automation can all live inside the dev box. Your laptop becomes the window into the environment instead of the machine doing all the work.
 
 ## What You Need
 
@@ -61,9 +61,13 @@ In the developer portal, select **Connect via app** on the dev box tile to use t
 
 ### 5. Install your GitHub Copilot tools inside the dev box
 
-Once you're connected, treat the dev box as your setup machine for the rest of the enablement process. Follow the main guide in this order:
+Once you're connected, treat the dev box as your setup machine for the rest of the enablement process.
 
-1. Install PowerShell 7, Git, GitHub CLI, VS Code, and Node.js LTS with the copy-and-paste WinGet commands in [section 1 of the main guide](README.md#1-install-the-core-tools-with-winget).
+**Fastest:** inside the dev box, run [`setup.ps1`](README.md#fast-path-automated-setup-with-setupps1). It installs the tools and configures the MCP servers and WorkIQ plugin in one run.
+
+To set things up step by step instead, follow the main guide in this order:
+
+1. Install PowerShell 7, Git, GitHub CLI, and VS Code with the copy-and-paste WinGet commands in [section 1 of the main guide](README.md#1-install-the-core-tools-with-winget).
 2. Create and secure your personal GitHub account ([section 2](README.md#2-create-and-secure-your-personal-github-account)) and activate your Copilot Enterprise license ([section 3](README.md#3-activate-your-github-copilot-enterprise-license)) if you haven't already.
 3. Install the GitHub Copilot app and Copilot CLI ([section 4](README.md#4-install-the-github-copilot-app-and-copilot-cli)).
 4. Sign in to VS Code with the personal GitHub account linked to your Microsoft corporate account ([section 5](README.md#5-connect-github-copilot-to-vs-code)).
@@ -71,7 +75,7 @@ Once you're connected, treat the dev box as your setup machine for the rest of t
 6. Continue with the rest of the main guide.
 
 > [!NOTE]
-> Copilot reads its personal MCP file (`%USERPROFILE%\.copilot\mcp-config.json`) on the machine where Copilot runs. Your laptop's MCP configuration isn't copied to the dev box, so add your servers inside the dev box.
+> Copilot reads its personal MCP file (`%USERPROFILE%\.copilot\mcp-config.json`) and installed plugins on the machine where Copilot runs. Your laptop's MCP servers and plugins aren't copied to the dev box, so add them inside the dev box.
 
 ## Daily Use Tips
 
