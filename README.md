@@ -13,7 +13,7 @@ A step-by-step guide for Microsoft full-time employees (FTEs) to activate a **Gi
 | --- | --- | --- |
 | [1](#1-install-the-core-tools-with-winget) | Install PowerShell 7, Git, GitHub CLI, and VS Code with WinGet | Every tool prints a version number |
 | [2](#2-create-and-secure-your-personal-github-account) | Create or reuse a personal GitHub account and turn on 2FA | 2FA or a passkey is active |
-| [3](#3-activate-your-github-copilot-enterprise-license) | Link your Microsoft identity to GitHub and accept your Copilot seat | GitHub shows an active Copilot Enterprise license |
+| [3](#3-activate-your-github-copilot-enterprise-license) | Link your Microsoft identity to GitHub, accept your Copilot seat, and bill usage to Microsoft Open Source | GitHub shows an active Copilot Enterprise license and **Usage billed to** shows **Microsoft Open Source** |
 | [4](#4-install-the-github-copilot-app-and-copilot-cli) | Install the GitHub Copilot app (which brings Copilot CLI) | The app starts a session and `copilot --version` works |
 | [5](#5-connect-github-copilot-to-vs-code) | Sign in to Copilot in VS Code | Copilot Chat answers a prompt |
 | [6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli) | Add Microsoft Learn, Context7, and the WorkIQ plugin **once** for both VS Code and Copilot CLI, with no `npx` | `copilot mcp list` and VS Code both show your servers |
@@ -74,7 +74,7 @@ Start here: [Microsoft Dev Box Enablement Guide](devbox-enablement.md)
 | The script does this for you | You still do this yourself |
 | --- | --- |
 | Installs or updates PowerShell 7, Git, GitHub CLI, VS Code, the GitHub Copilot app, and Copilot CLI with WinGet ([sections 1](#1-install-the-core-tools-with-winget) and [4](#4-install-the-github-copilot-app-and-copilot-cli)) | Create and secure your personal GitHub account ([section 2](#2-create-and-secure-your-personal-github-account)) |
-| Adds Microsoft Learn and Context7 to your personal Copilot MCP configuration ([section 6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli)) | Link your accounts and activate your Copilot Enterprise license ([section 3](#3-activate-your-github-copilot-enterprise-license)) |
+| Adds Microsoft Learn and Context7 to your personal Copilot MCP configuration ([section 6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli)) | Link your accounts, activate your Copilot Enterprise license, and set **Usage billed to** ([section 3](#3-activate-your-github-copilot-enterprise-license)) |
 | Installs the hosted WorkIQ plugin after you confirm its license terms ([section 6](#step-3-add-workiq-no-nodejs-or-npx)) | Sign in to the Copilot app, GitHub CLI, Copilot CLI, VS Code, and WorkIQ ([sections 4](#4-install-the-github-copilot-app-and-copilot-cli), [5](#5-connect-github-copilot-to-vs-code), and [7](#7-use-github-copilot-cli)) |
 | Checks every tool and prints your next steps | Run the validation prompts ([section 6, Step 6](#step-6-validate-in-vs-code-and-copilot-cli)) |
 
@@ -250,10 +250,25 @@ In GitHub, open **Profile → Settings → Billing and licensing → Licensing**
 
 ![GitHub Copilot Enterprise license in GitHub billing and licensing settings](images/GHCP_Enterprise_License.jpg)
 
+### Set Usage billed to Microsoft Open Source
+
+With your accounts linked and your seat active, choose who pays for your Copilot usage. Until you do, Copilot in VS Code reports that you have no usage.
+
+1. Open your GitHub Copilot settings at [github.com/settings/copilot](https://github.com/settings/copilot) (**Profile picture → Settings → Copilot**).
+1. Under **Billing**, find **Usage billed to** (*Select who pays for your AI credits usage*).
+1. Open the drop-down and select **Microsoft Open Source**.
+
+![GitHub Copilot settings with Usage billed to set to Microsoft Open Source](images/GHCP_Usage_Billed_To.png)
+
+> [!CAUTION]
+> **VS Code says you have no Copilot usage? Check this setting first.**
+>
+> If **Usage billed to** isn't set to **Microsoft Open Source**, signing in to VS Code with your personal GitHub account shows a message that you don't have Copilot usage available and that you should contact your organization's administrator for assistance. Before you contact anyone, return to [github.com/settings/copilot](https://github.com/settings/copilot), set **Usage billed to** to **Microsoft Open Source**, and then reload VS Code (`Ctrl+Shift+P` → **Developer: Reload Window**).
+
 For more help, follow the [Microsoft walkthrough for GitHub Copilot and VS Code](https://github.com/mcaps-microsoft/Getting-Started-with-GitHub-Copilot-and-VSCode/blob/main/Getting_Started_with_GitHub_Copilot_and_VSCode.md).
 
 > [!TIP]
-> **Done when:** the Open Source portal confirms the account link and GitHub shows an active Copilot Enterprise license.
+> **Done when:** the Open Source portal confirms the account link, GitHub shows an active Copilot Enterprise license, and **Usage billed to** is set to **Microsoft Open Source**.
 
 ---
 
@@ -799,6 +814,7 @@ Or rerun [`setup.ps1`](#fast-path-automated-setup-with-setupps1), which updates 
 | **PowerShell** isn't listed as a Terminal profile | Fully close Windows Terminal and reopen it after installing PowerShell 7. |
 | A WinGet install fails on a managed device | Device policy may block installs or require administrator approval. Contact your IT administrator. |
 | The Copilot app or CLI says Copilot isn't available | Confirm your license in [section 3](#3-activate-your-github-copilot-enterprise-license). The app and CLI have separate enterprise policies that an administrator must allow. |
+| VS Code says you don't have Copilot usage and to contact your organization's administrator | Set **Usage billed to** to **Microsoft Open Source** in your [GitHub Copilot settings](https://github.com/settings/copilot), then reload VS Code. See [Set Usage billed to Microsoft Open Source](#set-usage-billed-to-microsoft-open-source) in section 3. |
 | Copilot CLI is signed in as the wrong account | Run `/user` to check. A `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `GITHUB_TOKEN` environment variable overrides your `/login`; remove it and restart the CLI. |
 | `npx` is blocked or refused | Expected on many corporate devices. Use the hosted WorkIQ plugin and built-in browser tools in [section 6](#6-configure-mcp-servers-once-for-vs-code-and-copilot-cli); this guide's default setup doesn't use `npx`. |
 | WorkIQ shows "needs auth" or the wrong account | In a Copilot CLI session, run `/mcp auth workiq` and choose your Microsoft corporate account. |
