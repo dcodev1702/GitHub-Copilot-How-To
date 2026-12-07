@@ -258,7 +258,7 @@ With your accounts linked and your seat active, choose who pays for your Copilot
 1. Under **Billing**, find **Usage billed to** (*Select who pays for your AI credits usage*).
 1. Open the drop-down and select **Microsoft Open Source**.
 
-![GitHub Copilot settings with Usage billed to set to Microsoft Open Source](images/GHCP_Usage_Billed_To.png)
+![GitHub Copilot settings with Usage billed to set to Microsoft Open Source](images/GHCP-Billing_Settings.png)
 
 > [!CAUTION]
 > **VS Code says you have no Copilot usage? Check this setting first.**
